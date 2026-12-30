@@ -29,3 +29,35 @@ main{width:min(86%,1240px);margin:auto}section,footer{padding:clamp(65px,8vw,130
 @media(max-width:1080px){nav{gap:18px}.skillgrid{grid-template-columns:repeat(4,1fr)}#projects>.row{align-items:start;flex-direction:column;gap:0}#projects .filters{margin-top:25px}}
 @media(max-width:850px){.skillgrid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.skillgrid{grid-template-columns:repeat(2,1fr);gap:10px}.skill{font-size:20px;min-height:140px;gap:15px}#skills .filters{gap:6px 18px}.skill .mark,.sql{width:52px;height:52px}.sql{font-size:18px}}
+
+/* Scroll from the filmstrip into About */
+.filmTrack {position:relative; --curve:1; --shift:0; --titles:1; --wipe:0; --strip:1; --copy:1}
+#about {width:min(86%,1240px); margin:auto}
+#about .photo {transform:none; padding:0; overflow:hidden}
+.floating {position:fixed; top:0; left:0; aspect-ratio:3/4; z-index:10; pointer-events:none}
+.floating img {object-fit:cover}
+.filmTrack:not(.rolling) .frame[data-slot="4"],.filmTrack:not(.rolling) .frame[data-slot="-4"] {visibility:hidden}
+@media (prefers-reduced-motion:no-preference) and (min-height:680px) {
+ .filmTrack .intro {position:sticky; top:0; height:100svh; min-height:0; margin-bottom:105svh}
+ .filmTrack .intro:after {background:var(--bg); opacity:var(--wipe); z-index:0}
+ .filmTrack .poster {z-index:1; --w:min(20vw,28svh,350px)}
+ .filmTrack .poster::before,.filmTrack .poster::after,
+ .filmTrack :is(header,.credits,.caption,.player,h1) {opacity:var(--titles)}
+ .filmTrack .reel,.filmTrack h1 {animation:none}
+ .filmTrack .frame {
+   transform:translateX(calc(-50% + var(--gap)*(var(--x) + var(--shift))))
+    translateY(calc(var(--curve)*var(--a)*var(--a)*var(--w)*.072))
+    rotate(calc(var(--curve)*var(--x)*8deg))
+    scale(calc(1 - var(--curve)*var(--a)*.033));
+ }
+ .rolling .frame {transition:none; filter:none}
+ .rolling .gallery {pointer-events:none; opacity:var(--strip)}
+ .rolling .still {padding:calc(var(--curve)*var(--w)*.065) calc(var(--curve)*var(--w)*.025); border-color:transparent; box-shadow:none}
+ .rolling .still::before,.rolling .still::after {opacity:calc(.7*var(--curve))}
+ .rolling .intro {pointer-events:none}
+ .filmTrack #about {position:relative; z-index:2}
+ .filmTrack #about>div+div {opacity:var(--copy)}
+ #about .photo {width:min(100%,51svh)}
+ @media(max-width:850px){.filmTrack .poster {--w:min(30vw,27svh)}}
+ @media(max-width:600px){.filmTrack .poster {--w:min(32vw,26svh)}}
+}
