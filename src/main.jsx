@@ -5,9 +5,13 @@ import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/caveat/latin-700.css";
 import "./style.css";
+
 const cv = "/Roman-Raut-CV.pdf";
 const git = "https://github.com/meromanraut";
 const yt = "https://www.youtube.com/@GYAN_WALLA";
+const linkedin = "https://www.linkedin.com/in/meromanraut/";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
 const projects = [
   [
     "Setu Pharma",
@@ -41,8 +45,26 @@ const projects = [
     "I connected a TypeScript student records project to PostgreSQL. The SQL work is available on GitHub.",
     "TypeScript, SQL, PostgreSQL",
     git + "/Student_Mang_sys_postgres-",
+    "View SQL on GitHub",
+  ],
+  [
+    "Personal Portfolio",
+    "Personal project",
+    <>
+      I designed and developed my personal portfolio at{" "}
+      <a className="link" href="https://romanraut.com.np/" {...external}>
+        romanraut.com.np
+      </a>{" "}
+      with a cinematic filmstrip, scroll-driven animations and an interactive
+      portrait. I also built a responsive layout and integrated a contact form
+      using the Resend API.
+    </>,
+    "React, JavaScript, CSS, Node.js, Resend API",
+    git + "/Portfolio-",
+    "View source code on GitHub",
   ],
 ];
+
 const skills = [
   ["nestjs", "NestJS", "Backend"],
   ["nodejs", "Node.js", "Backend"],
@@ -60,13 +82,23 @@ const skills = [
   ["react", "React", "Frontend"],
   ["postgresql", "PostgreSQL", "Data"],
 ];
+// Keep the portrait fourth even when skills are reordered.
 const films = [
-  ...skills.slice(0, 3),
-  ["roman", "Roman Raut"],
-  ...skills.slice(3, 6),
-  ...skills.slice(-2),
-];
+  "nestjs",
+  "nodejs",
+  "python",
+  "roman",
+  "typescript",
+  "javascript",
+  "express",
+  "react",
+  "postgresql",
+].map((id) =>
+  id === "roman" ? [id, "Roman Raut"] : skills.find((skill) => skill[0] === id),
+);
+
 const groups = ["Backend", "Data", "Languages", "Frontend", "Tools"];
+
 function Mark({ id }) {
   return id === "sql" ? (
     <span className="sql" aria-hidden="true">
@@ -76,17 +108,90 @@ function Mark({ id }) {
     <img className="mark" alt="" src={"/" + id + ".svg"} />
   );
 }
+
 function Skills() {
-  const [filter, set] = useState("All");
+  const [filter, setFilter] = useState("All");
+  const section = useRef(null);
+
+  useEffect(() => {
+    const el = section.current;
+    const cards = el.querySelectorAll(".skill");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let pointer;
+    let tilted;
+
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      el.classList.remove("spotlight-active");
+      tilted?.style.removeProperty("--tilt-x");
+      tilted?.style.removeProperty("--tilt-y");
+      tilted = null;
+    }
+
+    function paint() {
+      frame = 0;
+      const { clientX, clientY, pointerType } = pointer;
+      // Batch layout reads before writing to the cards.
+      const bounds = Array.from(cards, (card) => card.getBoundingClientRect());
+      el.classList.add("spotlight-active");
+      let next = null;
+      cards.forEach((card, i) => {
+        const { left, top, width, height } = bounds[i];
+        const x = clientX - left,
+          y = clientY - top;
+        card.style.setProperty("--glow-x", x + "px");
+        card.style.setProperty("--glow-y", y + "px");
+        if (
+          pointerType === "mouse" &&
+          x >= 0 &&
+          x < width &&
+          y >= 0 &&
+          y < height
+        ) {
+          next = card;
+          card.style.setProperty("--tilt-x", (0.5 - y / height) * 12 + "deg");
+          card.style.setProperty("--tilt-y", (x / width - 0.5) * 12 + "deg");
+        }
+      });
+      if (tilted && tilted !== next) {
+        tilted.style.removeProperty("--tilt-x");
+        tilted.style.removeProperty("--tilt-y");
+      }
+      tilted = next;
+    }
+
+    function move(event) {
+      if (reduced.matches) return;
+      pointer = event;
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerdown", move);
+    el.addEventListener("pointerleave", reset);
+    el.addEventListener("pointercancel", reset);
+    reduced.addEventListener("change", reset);
+    return () => {
+      reset();
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerdown", move);
+      el.removeEventListener("pointerleave", reset);
+      el.removeEventListener("pointercancel", reset);
+      reduced.removeEventListener("change", reset);
+    };
+  }, [filter]);
+
   return (
-    <section id="skills">
+    <section id="skills" ref={section}>
       <h2>Skills</h2>
       <div className="filters">
         {["All", ...groups].map((group) => (
           <button
             key={group}
             aria-pressed={filter === group}
-            onClick={() => set(group)}
+            onClick={() => setFilter(group)}
           >
             {group}
           </button>
@@ -106,51 +211,46 @@ function Skills() {
     </section>
   );
 }
+
 function Portrait() {
+  const [art, setArt] = useState(false);
   const button = useRef(null);
-  const [tap, setTap] = useState(false);
-  const [hover, setHover] = useState(false);
-  const active = tap || hover;
+  const input = useRef(null);
+
   useEffect(() => {
-    const track = button.current?.closest(".filmTrack");
-    if (!track) return;
-    const reset = () => {
-      setTap(false);
-      setHover(false);
-    };
-    track.addEventListener("portraitreset", reset);
-    return () => track.removeEventListener("portraitreset", reset);
+    const track = button.current.closest(".filmTrack");
+    const reset = () => setArt(false);
+    track?.addEventListener("portraitreset", reset);
+    return () => track?.removeEventListener("portraitreset", reset);
   }, []);
+
   return (
     <button
       type="button"
       ref={button}
-      className={active ? "portrait art" : "portrait"}
-      onPointerEnter={(e) => {
-        if (
-          e.pointerType === "mouse" &&
-          e.currentTarget.closest(".about-ready")
-        )
-          setHover(true);
+      className={art ? "portrait art" : "portrait"}
+      aria-label="Switch between photo and illustration"
+      aria-pressed={art}
+      onPointerDown={(e) => {
+        input.current = e.pointerType;
       }}
-      onClick={() => {
-        setHover(false);
-        setTap(!active);
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setArt(true);
       }}
       onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") {
-          setHover(false);
-          setTap(false);
-        }
+        if (e.pointerType === "mouse") setArt(false);
       }}
-      aria-label="Switch between photo and illustration"
-      aria-pressed={active}
+      onClick={(e) => {
+        if (e.detail === 0 || input.current !== "mouse")
+          setArt((value) => !value);
+      }}
     >
       <img className="original-photo" src="/roman.jpg" alt="Roman Raut" />
-      <img className="ghibli-photo" src="/art.webp" alt="" />
+      <img className="ghibli-photo" src="/art.webp" alt="" decoding="async" />
     </button>
   );
 }
+
 function About() {
   const section = useRef(null);
   useEffect(() => {
@@ -159,6 +259,7 @@ function About() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const desktop = window.matchMedia("(hover: hover) and (pointer: fine)");
     let frame = 0;
+    let cursor = null;
     function placeGlow(x, y) {
       about.style.setProperty("--mouse-x", x);
       about.style.setProperty("--mouse-y", y);
@@ -177,7 +278,9 @@ function About() {
       const progress = (height - rect.top) / (height + rect.height);
       about.style.setProperty("--rotation", progress * 180 + "deg");
       about.style.setProperty("--movement", (progress - 0.5) * 100 + "px");
-      if (!desktop.matches)
+      if (desktop.matches && cursor)
+        placeGlow(cursor.x - rect.left + "px", cursor.y - rect.top + "px");
+      else if (!desktop.matches)
         placeGlow(30 + progress * 40 + "%", 20 + progress * 60 + "%");
     }
     function queue() {
@@ -186,8 +289,8 @@ function About() {
     function pointer(e) {
       if (!desktop.matches || reduced.matches || e.pointerType === "touch")
         return;
-      const rect = about.getBoundingClientRect();
-      placeGlow(e.clientX - rect.left + "px", e.clientY - rect.top + "px");
+      cursor = { x: e.clientX, y: e.clientY };
+      queue();
     }
     update();
     window.addEventListener("scroll", queue, { passive: true });
@@ -222,34 +325,24 @@ function About() {
         </div>
       </div>
       <div className="about-copy">
-        
         <h2 id="about-title">About Me</h2>
         <p>
-          I'm Roman Raut, a backend developer,
-          currently pursuing a B.Sc. in Computer Science and Information
-          Technology at Vedas College.
+          I'm Roman Raut, a backend developer, currently pursuing a B.Sc. in
+          Computer Science and Information Technology at Vedas College.
         </p>
-
         <p>
           I build backend systems and RESTful APIs using NestJS, TypeScript,
           PostgreSQL and TypeORM, with experience in authentication, payment
           integration and database design.
         </p>
-
         <p>
           During my internship at Nepfinity Technologies, I contributed to Setu
           Pharma and Setu Jewellery.
         </p>
-
         <p>
           Beyond development, I create educational content for CSIT students
           through{" "}
-          <a
-            className="link"
-            href={yt}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="link" href={yt} {...external}>
             GyanWalla
           </a>{" "}
           and Hamro CSIT.
@@ -258,8 +351,10 @@ function About() {
     </section>
   );
 }
+
 // The reel and About own their own images. Only the transition uses the floating copy.
-function useFilmScroll(track, index, pause) {
+
+function useFilmScroll(track, pause) {
   useEffect(() => {
     const root = track.current;
     if (!root) return;
@@ -271,13 +366,14 @@ function useFilmScroll(track, index, pause) {
     const target = about?.querySelector(".photo");
     if (!hero || !still || !floating || !about || !target) {
       console.warn(
-        "Film animation disabled. Check .intro, .reel .still, .floating and #about .photo."
+        "Film animation disabled. Check .intro, .reel .still, .floating and #about .photo.",
       );
       root.classList.add("about-ready");
+      root.style.setProperty("--copy", "1");
       return;
     }
     const media = matchMedia(
-      "(prefers-reduced-motion: no-preference) and (min-height: 680px)"
+      "(prefers-reduced-motion: no-preference) and (min-height: 680px)",
     );
     const clamp = (n) => Math.max(0, Math.min(1, n));
     const ease = (n) => {
@@ -299,7 +395,7 @@ function useFilmScroll(track, index, pause) {
       root.classList.toggle("about-ready", ready);
       if (p === previous && (p === 0 || p === 1)) return;
       previous = p;
-      if (p > 0) pause(false);
+      if (p > 0 && !root.classList.contains("rolling")) pause(false);
       const straighten = ease(p / 0.38);
       const zoom = ease((p - 0.38) / 0.29);
       const land = ease((p - 0.71) / 0.29);
@@ -355,14 +451,15 @@ function useFilmScroll(track, index, pause) {
       window.removeEventListener("resize", update);
       media.removeEventListener("change", refresh);
     };
-  }, [track, index, pause]);
+  }, [track, pause]);
 }
+
 function Reel({ track }) {
   const swiped = useRef(false);
   const [idx, set] = useState(0),
     [play, run] = useState(false),
     start = useRef(null);
-  useFilmScroll(track, idx, run);
+  useFilmScroll(track, run);
   const move = (n) => set((v) => (v + n + films.length) % films.length);
   useEffect(() => {
     if (play) {
@@ -380,6 +477,9 @@ function Reel({ track }) {
     >
       <div
         className="reel"
+        onPointerCancel={() => {
+          start.current = null;
+        }}
         onClickCapture={(e) => {
           if (swiped.current) {
             e.stopPropagation();
@@ -417,7 +517,7 @@ function Reel({ track }) {
               {photo ? (
                 <button
                   aria-label="About Roman"
-                  tabIndex={Math.abs(x) > 2 ? -1 : 0}
+                  tabIndex={Math.abs(x) > 3 ? -1 : 0}
                   onClick={() =>
                     document.getElementById("about").scrollIntoView()
                   }
@@ -427,7 +527,7 @@ function Reel({ track }) {
               ) : (
                 <button
                   className="posterLogo"
-                  tabIndex={Math.abs(x) > 2 ? -1 : 0}
+                  tabIndex={Math.abs(x) > 3 ? -1 : 0}
                   aria-label={x ? "Show " + name : "Explore skills"}
                   onClick={() => {
                     run(false);
@@ -473,6 +573,7 @@ function Reel({ track }) {
     </div>
   );
 }
+
 function Work() {
   const [active, select] = useState(0),
     [filter, filterBy] = useState(0);
@@ -495,7 +596,7 @@ function Work() {
           ))}
         </div>
       </div>
-      {projects.map(([title, team, text, tools, url], i) =>
+      {projects.map(([title, team, text, tools, url, label], i) =>
         filter && filter !== (i < 2 ? 1 : 2) ? null : (
           <article key={title}>
             <button
@@ -512,13 +613,8 @@ function Work() {
                 <p>{text}</p>
                 <strong>{tools}</strong>
                 {url ? (
-                  <a
-                    className="link"
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {i === 4 ? "View SQL on GitHub" : "Visit product website"}
+                  <a {...external} className="link" href={url}>
+                    {label ?? "Visit product website"}
                   </a>
                 ) : (
                   <small>Private repository</small>
@@ -526,11 +622,12 @@ function Work() {
               </div>
             )}
           </article>
-        )
+        ),
       )}
     </section>
   );
 }
+
 function Contact() {
   const [status, set] = useState(""),
     [draft, setDraft] = useState("");
@@ -542,7 +639,7 @@ function Contact() {
       "?subject=" +
         encodeURIComponent("Portfolio enquiry from " + data.name) +
         "&body=" +
-        encodeURIComponent(data.message + "\n" + data.email)
+        encodeURIComponent(data.message + "\n" + data.email),
     );
     set("Sending…");
     try {
@@ -560,8 +657,8 @@ function Contact() {
           r.status === 429
             ? "Please wait a minute before trying again."
             : r.status === 400
-            ? "Please check your email address."
-            : "Direct sending is unavailable. Open your draft in your email app below."
+              ? "Please check your email address."
+              : "Direct sending is unavailable. Open your draft in your email app below.",
         );
     } catch {
       set("Unable to send. You can open your draft below.");
@@ -580,10 +677,18 @@ function Contact() {
           New Baneshwor, Kathmandu
         </p>
         <div className="links">
-          <a href={git}>GitHub</a>
-          <a href="https://www.linkedin.com/in/meromanraut/">LinkedIn</a>
-          <a href={yt}>YouTube</a>
-          <a href="https://www.facebook.com/me.roman.raut">Facebook</a>
+          <a {...external} href={git}>
+            GitHub
+          </a>
+          <a {...external} href={linkedin}>
+            LinkedIn
+          </a>
+          <a {...external} href={yt}>
+            YouTube
+          </a>
+          <a {...external} href="https://www.facebook.com/me.roman.raut">
+            Facebook
+          </a>
         </div>
       </div>
       <form onSubmit={submit}>
@@ -613,6 +718,7 @@ function Contact() {
     </section>
   );
 }
+
 function App() {
   const track = useRef(null);
   const [open, toggle] = useState(false),
@@ -636,7 +742,7 @@ function App() {
                   >
                     {t}
                   </a>
-                )
+                ),
               )}
             </nav>
             <div className="buttons">
@@ -671,13 +777,19 @@ function App() {
             <Reel track={track} />
             <div className="caption">
               <h3>Backend Developer</h3>
-              <p>Based in Kathmandu, Nepal</p>
+              
             </div>
           </div>
           <div className="credits">
-            <a href={git}>GitHub</a>
-            <a href="https://www.linkedin.com/in/meromanraut/">LinkedIn</a>
-            <a href={yt}>YouTube</a>
+            <a {...external} href={git}>
+              GitHub
+            </a>
+            <a {...external} href={linkedin}>
+              LinkedIn
+            </a>
+            <a {...external} href={yt}>
+              YouTube
+            </a>
             <a href="#projects">Explore projects</a>
           </div>
         </div>
@@ -694,7 +806,11 @@ function App() {
           <div>
             <small>27 July to 6 November 2026</small>
             <h4>Backend Developer Intern</h4>
-            <a className="link" href="https://nepfinitytechnologies.com/">
+            <a
+              {...external}
+              className="link"
+              href="https://nepfinitytechnologies.com/"
+            >
               Nepfinity Technologies
             </a>
             <p>
@@ -703,18 +819,10 @@ function App() {
               both the pharmacy and jewellery teams.
             </p>
             <div className="links">
-              <a
-                href="/certificate.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a {...external} href="/certificate.pdf">
                 Internship certificate
               </a>
-              <a
-                href="/recommendation.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a {...external} href="/recommendation.pdf">
                 Recommendation letter
               </a>
             </div>
@@ -745,7 +853,7 @@ function App() {
       </main>
       <dialog ref={dialog} aria-label="Resume">
         <div className="row">
-          <a href={cv} target="_blank" rel="noopener noreferrer">
+          <a {...external} href={cv}>
             Open PDF
           </a>
           <a download href={cv}>
@@ -758,9 +866,39 @@ function App() {
             ×
           </button>
         </div>
-        <iframe title="Roman Raut resume" src={cv + "#toolbar=0&view=FitH"} />
+        <iframe
+          loading="lazy"
+          title="Roman Raut resume"
+          src={cv + "#toolbar=0&view=FitH"}
+        />
       </dialog>
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+// Start the title animation in its final typeface, with a bounded wait on slow connections.
+async function initializePortfolio() {
+  const root = createRoot(document.getElementById("root"));
+  let timeout;
+  try {
+    await Promise.race([
+      document.fonts?.load('400 100px "Bebas Neue"'),
+      new Promise((resolve) => {
+        timeout = setTimeout(resolve, 800);
+      }),
+    ]);
+  } catch (error) {
+    console.warn("Font loading failed:", error);
+  } finally {
+    clearTimeout(timeout);
+    root.render(<App />);
+    // React mounts after the browser may have tried to resolve a shared section link.
+    const fragment = location.hash.slice(1);
+    if (fragment)
+      requestAnimationFrame(() =>
+        document
+          .getElementById(fragment)
+          ?.scrollIntoView({ behavior: "instant" }),
+      );
+  }
+}
+initializePortfolio();
