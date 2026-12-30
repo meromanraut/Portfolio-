@@ -61,10 +61,15 @@ const skills = [
   ["postgresql", "PostgreSQL", "Data"],
 ];
 const films = [
-  skills[0],
+  skills[0], // NestJS
+  skills[1], // Node.js
+  skills[2], // Python
   ["roman", "Roman Raut"],
-  ...skills.slice(1, 6),
-  ...skills.slice(-2),
+  skills[3], // TypeScript
+  skills[4], // JavaScript
+  skills[5], // Express
+  skills[13], // React
+  skills[14], // PostgreSQL
 ];
 const groups = ["Backend", "Data", "Languages", "Frontend", "Tools"];
 function Mark({ id }) {
@@ -108,29 +113,29 @@ function Skills() {
 }
 function Portrait() {
   const [tap, setTap] = useState(false);
+
   return (
     <button
-      className={"portrait " + (tap ? "art" : "")}
+      className={`portrait ${tap ? "art" : ""}`}
       onClick={() => setTap(!tap)}
       onMouseLeave={() => setTap(false)}
       aria-label="Switch between photo and illustration"
       aria-pressed={tap}
     >
-      <img src="/roman.jpg" alt="Roman Raut at night" />
-      <span className="tiles">
-        {Array.from({ length: 108 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              backgroundPosition:
-                (i % 9) * 12.5 + "% " + (Math.floor(i / 9) * 100) / 11 + "%",
-              transitionDelay: ((i * 47) % 101) * 3 + "ms",
-            }}
-          />
-        ))}
-      </span>
+      <img
+        className="original-photo"
+        src="/roman.jpg"
+        alt="Roman Raut"
+      />
+
+      <img
+        className="ghibli-photo"
+        src="/art.webp"
+        alt=""
+      />
     </button>
   );
+
 }
 // The reel and About own their own images. Only the transition uses the floating copy.
 function useFilmScroll(track, index, pause) {
@@ -166,6 +171,7 @@ function useFilmScroll(track, index, pause) {
       const zoom = ease((p - 0.38) / 0.29);
       const land = ease((p - 0.71) / 0.29);
       const flying = p >= 0.38 && p < 1;
+      root.classList.toggle("about-ready", p >= 1 || !media.matches);
       const css = root.style;
       css.setProperty("--curve", 1 - straighten);
       css.setProperty("--shift", -Number(still.dataset.slot) * straighten);

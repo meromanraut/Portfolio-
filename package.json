@@ -1,1 +1,19 @@
-{"name":"roman-film","private":true,"type":"module","scripts":{"build":"node build.mjs","dev":"node dev.mjs","start":"node dev.mjs","test":"node test.mjs"},"dependencies":{"react":"19.2.4","react-dom":"19.2.4","esbuild":"0.25.12","@fontsource/bebas-neue":"5.2.6","@fontsource/dm-sans":"5.2.6","@fontsource/caveat":"5.2.6"}}
+{
+  "name": "roman-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node --watch-path=./src --watch-path=./public dev.mjs",
+    "start": "node --watch-path=./src --watch-path=./public dev.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "esbuild": "0.25.12",
+    "@fontsource/bebas-neue": "5.2.6",
+    "@fontsource/dm-sans": "5.2.6",
+    "@fontsource/caveat": "5.2.6"
+  }
+}
