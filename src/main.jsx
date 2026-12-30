@@ -61,15 +61,10 @@ const skills = [
   ["postgresql", "PostgreSQL", "Data"],
 ];
 const films = [
-  skills[0], // NestJS
-  skills[1], // Node.js
-  skills[2], // Python
+  ...skills.slice(0, 3),
   ["roman", "Roman Raut"],
-  skills[3], // TypeScript
-  skills[4], // JavaScript
-  skills[5], // Express
-  skills[13], // React
-  skills[14], // PostgreSQL
+  ...skills.slice(3, 6),
+  ...skills.slice(-2),
 ];
 const groups = ["Backend", "Data", "Languages", "Frontend", "Tools"];
 function Mark({ id }) {
@@ -112,41 +107,175 @@ function Skills() {
   );
 }
 function Portrait() {
+  const button = useRef(null);
   const [tap, setTap] = useState(false);
-
+  const [hover, setHover] = useState(false);
+  const active = tap || hover;
+  useEffect(() => {
+    const track = button.current?.closest(".filmTrack");
+    if (!track) return;
+    const reset = () => {
+      setTap(false);
+      setHover(false);
+    };
+    track.addEventListener("portraitreset", reset);
+    return () => track.removeEventListener("portraitreset", reset);
+  }, []);
   return (
     <button
-      className={`portrait ${tap ? "art" : ""}`}
-      onClick={() => setTap(!tap)}
-      onMouseLeave={() => setTap(false)}
+      type="button"
+      ref={button}
+      className={active ? "portrait art" : "portrait"}
+      onPointerEnter={(e) => {
+        if (
+          e.pointerType === "mouse" &&
+          e.currentTarget.closest(".about-ready")
+        )
+          setHover(true);
+      }}
+      onClick={() => {
+        setHover(false);
+        setTap(!active);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") {
+          setHover(false);
+          setTap(false);
+        }
+      }}
       aria-label="Switch between photo and illustration"
-      aria-pressed={tap}
+      aria-pressed={active}
     >
-      <img
-        className="original-photo"
-        src="/roman.jpg"
-        alt="Roman Raut"
-      />
-
-      <img
-        className="ghibli-photo"
-        src="/art.webp"
-        alt=""
-      />
+      <img className="original-photo" src="/roman.jpg" alt="Roman Raut" />
+      <img className="ghibli-photo" src="/art.webp" alt="" />
     </button>
   );
+}
+function About() {
+  const section = useRef(null);
+  useEffect(() => {
+    const about = section.current;
+    if (!about) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const desktop = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let frame = 0;
+    function placeGlow(x, y) {
+      about.style.setProperty("--mouse-x", x);
+      about.style.setProperty("--mouse-y", y);
+    }
+    function update() {
+      frame = 0;
+      if (reduced.matches) {
+        about.style.removeProperty("--rotation");
+        about.style.removeProperty("--movement");
+        placeGlow("30%", "50%");
+        return;
+      }
+      const rect = about.getBoundingClientRect();
+      const height = window.innerHeight;
+      if (rect.bottom < 0 || rect.top > height) return;
+      const progress = (height - rect.top) / (height + rect.height);
+      about.style.setProperty("--rotation", progress * 180 + "deg");
+      about.style.setProperty("--movement", (progress - 0.5) * 100 + "px");
+      if (!desktop.matches)
+        placeGlow(30 + progress * 40 + "%", 20 + progress * 60 + "%");
+    }
+    function queue() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function pointer(e) {
+      if (!desktop.matches || reduced.matches || e.pointerType === "touch")
+        return;
+      const rect = about.getBoundingClientRect();
+      placeGlow(e.clientX - rect.left + "px", e.clientY - rect.top + "px");
+    }
+    update();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    reduced.addEventListener("change", queue);
+    about.addEventListener("pointermove", pointer);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      reduced.removeEventListener("change", queue);
+      about.removeEventListener("pointermove", pointer);
+    };
+  }, []);
+  return (
+    <section
+      ref={section}
+      id="about"
+      className="about-section"
+      aria-labelledby="about-title"
+    >
+      <div className="about-background" aria-hidden="true" />
+      <div className="lens-stage">
+        <div className="lens-dial" aria-hidden="true">
+          <span className="dial-ticks" />
+          <span className="dial-track" />
+          <span className="dial-orbit" />
+        </div>
+        {/* The floating portrait lands on this exact rectangle. */}
+        <div className="photo">
+          <Portrait />
+        </div>
+      </div>
+      <div className="about-copy">
+        
+        <h2 id="about-title">About Me</h2>
+        <p>
+          I'm Roman Raut, a backend developer,
+          currently pursuing a B.Sc. in Computer Science and Information
+          Technology at Vedas College.
+        </p>
 
+        <p>
+          I build backend systems and RESTful APIs using NestJS, TypeScript,
+          PostgreSQL and TypeORM, with experience in authentication, payment
+          integration and database design.
+        </p>
+
+        <p>
+          During my internship at Nepfinity Technologies, I contributed to Setu
+          Pharma and Setu Jewellery.
+        </p>
+
+        <p>
+          Beyond development, I create educational content for CSIT students
+          through{" "}
+          <a
+            className="link"
+            href={yt}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GyanWalla
+          </a>{" "}
+          and Hamro CSIT.
+        </p>
+      </div>
+    </section>
+  );
 }
 // The reel and About own their own images. Only the transition uses the floating copy.
 function useFilmScroll(track, index, pause) {
   useEffect(() => {
     const root = track.current;
+    if (!root) return;
     const hero = root.querySelector(".intro");
     const reel = root.querySelector(".reel");
-    const still = reel.querySelector(".still");
+    const still = reel?.querySelector(".still");
     const floating = root.querySelector(".floating");
     const about = root.querySelector("#about");
-    const target = about.querySelector(".photo");
+    const target = about?.querySelector(".photo");
+    if (!hero || !still || !floating || !about || !target) {
+      console.warn(
+        "Film animation disabled. Check .intro, .reel .still, .floating and #about .photo."
+      );
+      root.classList.add("about-ready");
+      return;
+    }
     const media = matchMedia(
       "(prefers-reduced-motion: no-preference) and (min-height: 680px)"
     );
@@ -160,10 +289,14 @@ function useFilmScroll(track, index, pause) {
       previous = -1;
     function paint() {
       raf = 0;
-      const distance = about.offsetTop;
+      const distance = Math.max(1, about.offsetTop);
       const p = media.matches
-        ? clamp(-root.getBoundingClientRect().top / distance)
+        ? clamp(Math.round(-root.getBoundingClientRect().top) / distance)
         : 0;
+      const ready = p === 1 || !media.matches;
+      if (!ready && root.classList.contains("about-ready"))
+        root.dispatchEvent(new Event("portraitreset"));
+      root.classList.toggle("about-ready", ready);
       if (p === previous && (p === 0 || p === 1)) return;
       previous = p;
       if (p > 0) pause(false);
@@ -171,17 +304,16 @@ function useFilmScroll(track, index, pause) {
       const zoom = ease((p - 0.38) / 0.29);
       const land = ease((p - 0.71) / 0.29);
       const flying = p >= 0.38 && p < 1;
-      root.classList.toggle("about-ready", p >= 1 || !media.matches);
       const css = root.style;
       css.setProperty("--curve", 1 - straighten);
       css.setProperty("--shift", -Number(still.dataset.slot) * straighten);
       css.setProperty("--titles", 1 - ease(p / 0.21));
       css.setProperty("--wipe", ease(p / 0.42));
       css.setProperty("--strip", 1 - ease((p - 0.38) / 0.21));
-      css.setProperty("--copy", ease((p - 0.78) / 0.22));
+      css.setProperty("--copy", media.matches ? ease((p - 0.78) / 0.22) : 1);
       root.classList.toggle("rolling", p > 0);
       hero.inert = p > 0.2;
-      about.inert = p > 0 && p < 0.93;
+      about.inert = p > 0 && p < 1;
       floating.hidden = !flying;
       still.style.opacity = flying || p === 1 ? 0 : 1;
       target.style.opacity = p === 0 || p === 1 ? 1 : 0;
@@ -195,6 +327,10 @@ function useFilmScroll(track, index, pause) {
       const x = mix(src.left + src.width / 2, w / 2, zoom);
       const y = mix(src.top + src.height / 2, h / 2, zoom);
       floating.style.width = width + "px";
+      // Interpolate from the film frame ratio to the actual portrait ratio.
+      floating.style.height =
+        mix(src.height, (width * dest.height) / Math.max(1, dest.width), zoom) +
+        "px";
       floating.style.transform =
         "translate3d(" +
         mix(x, dest.left + dest.width / 2, land) +
@@ -208,12 +344,16 @@ function useFilmScroll(track, index, pause) {
     paint();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    media.addEventListener("change", update);
+    function refresh() {
+      previous = -1;
+      update();
+    }
+    media.addEventListener("change", refresh);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
-      media.removeEventListener("change", update);
+      media.removeEventListener("change", refresh);
     };
   }, [track, index, pause]);
 }
@@ -544,27 +684,7 @@ function App() {
         <div className="floating" hidden aria-hidden="true">
           <img src="/roman.jpg" alt="" />
         </div>
-        <section id="about" className="split">
-          <div className="photo">
-            <Portrait />
-          </div>
-          <div>
-            <h2>Off screen</h2>
-            <p>
-              I’m Roman, a film fan and seventh semester CSIT student at Vedas
-              College. I like figuring out how things work, whether it’s a scene
-              in a movie or the code behind a payment.
-            </p>
-            <p>
-              When I’m away from my editor, I make course videos for GyanWalla
-              and Hamro CSIT. Explaining a topic to other students is how I find
-              the gaps in my own understanding.
-            </p>
-            <a className="link" href={yt}>
-              Watch GyanWalla
-            </a>
-          </div>
-        </section>
+        <About />
       </div>
       <main>
         <Work />
@@ -583,10 +703,18 @@ function App() {
               both the pharmacy and jewellery teams.
             </p>
             <div className="links">
-              <a href="/certificate.pdf" target="_blank">
+              <a
+                href="/certificate.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Internship certificate
               </a>
-              <a href="/recommendation.pdf" target="_blank">
+              <a
+                href="/recommendation.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Recommendation letter
               </a>
             </div>
@@ -617,7 +745,7 @@ function App() {
       </main>
       <dialog ref={dialog} aria-label="Resume">
         <div className="row">
-          <a href={cv} target="_blank">
+          <a href={cv} target="_blank" rel="noopener noreferrer">
             Open PDF
           </a>
           <a download href={cv}>

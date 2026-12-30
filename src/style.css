@@ -7,7 +7,9 @@ html {
 body {
   margin: 0;
   background: #100e0d;
-  font: 16px "DM Sans", sans-serif;
+  font:
+    16px "DM Sans",
+    sans-serif;
 }
 #root > div {
   --bg: #100e0d;
@@ -118,7 +120,9 @@ header {
 }
 .signature,
 h3 {
-  font: 700 34px "Caveat", cursive;
+  font:
+    700 34px "Caveat",
+    cursive;
   letter-spacing: -0.05em;
   transform: rotate(-5deg);
 }
@@ -192,7 +196,9 @@ nav,
 }
 h1,
 h2 {
-  font: 400 min(18.5vw, 28svh, 360px) / 0.86 "Bebas Neue", sans-serif;
+  font:
+    400 min(18.5vw, 28svh, 360px) / 0.86 "Bebas Neue",
+    sans-serif;
   margin: 0;
   letter-spacing: -0.035em;
   text-transform: uppercase;
@@ -228,7 +234,9 @@ h1 {
   transform: translateX(calc(-50% + var(--gap) * var(--x)))
     translateY(calc(var(--a) * var(--a) * var(--w) * 0.072))
     rotate(calc(var(--x) * 8deg)) scale(calc(1 - var(--a) * 0.033));
-  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.18, 1), filter 0.5s;
+  transition:
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.18, 1),
+    filter 0.5s;
   filter: brightness(0.78) sepia(0.18);
   background: #110f0d;
   padding: calc(var(--w) * 0.065) calc(var(--w) * 0.025);
@@ -261,8 +269,7 @@ h1 {
 }
 .frame button,
 .portrait,
-img,
-.tiles {
+img {
   display: block;
   width: 100%;
   height: 100%;
@@ -273,29 +280,6 @@ img,
 .portrait img {
   object-fit: cover;
   pointer-events: none;
-}
-.tiles {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  grid-template-rows: repeat(12, 1fr);
-}
-.tiles i {
-  background-image: url(/art.webp);
-  background-size: 900% 1200%;
-  opacity: 0;
-  transition: opacity 0.16s;
-  margin: -0.25px;
-}
-@media (hover: hover) {
-  .portrait:hover i {
-    opacity: 1;
-  }
-}
-.portrait.art i,
-.portrait:focus-visible i {
-  opacity: 1;
 }
 .player {
   justify-content: center;
@@ -414,22 +398,11 @@ h4 {
   letter-spacing: -0.045em;
   margin: 14px 0;
 }
-.photo {
-  width: 92%;
-  aspect-ratio: 3/4;
-  transform: rotate(-3deg);
-  background: #261b18;
-  padding: 12px;
-}
 .school:not(:first-child) {
   margin-top: 36px;
 }
-#contact h2,
-#about h4 {
+#contact h2 {
   margin: 0 0 30px;
-}
-#about h4 {
-  margin: 35px 0 0;
 }
 input,
 textarea {
@@ -504,10 +477,6 @@ iframe {
   .split article,
   .split h2 {
     margin-bottom: 32px;
-  }
-  .photo {
-    max-width: 380px;
-    margin: 0 auto 60px;
   }
   form {
     margin-top: 48px;
@@ -613,30 +582,6 @@ iframe {
     scroll-behavior: auto;
   }
 }
-.tiles:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: url(/art.webp) center/cover;
-  transition: opacity 0.08s;
-}
-.portrait.art .tiles:after,
-.portrait:focus-visible .tiles:after {
-  opacity: 1;
-  transition-delay: 0.43s;
-}
-@media (hover: hover) {
-  .portrait:hover .tiles:after {
-    opacity: 1;
-    transition-delay: 0.43s;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tiles:after {
-    transition: none !important;
-  }
-}
 @media (max-width: 360px) {
   .buttons {
     gap: 7px;
@@ -656,7 +601,9 @@ iframe {
   gap: 10%;
   background: radial-gradient(ellipse at 48% 34%, #fff8e9, #ecd8b7);
   color: #231a15;
-  font: 400 calc(var(--w) * 0.16) / 1 "Bebas Neue", sans-serif;
+  font:
+    400 calc(var(--w) * 0.16) / 1 "Bebas Neue",
+    sans-serif;
   letter-spacing: 0.01em;
 }
 .frame .mark {
@@ -784,20 +731,11 @@ iframe {
   --strip: 1;
   --copy: 1;
 }
-#about {
-  width: min(86%, 1240px);
-  margin: auto;
-}
-#about .photo {
-  transform: none;
-  padding: 0;
-  overflow: hidden;
-}
 .floating {
   position: fixed;
   top: 0;
   left: 0;
-  aspect-ratio: 3/4;
+  aspect-ratio: 2/3;
   z-index: 10;
   pointer-events: none;
 }
@@ -861,16 +799,6 @@ iframe {
   .rolling .intro {
     pointer-events: none;
   }
-  .filmTrack #about {
-    position: relative;
-    z-index: 2;
-  }
-  .filmTrack #about > div + div {
-    opacity: var(--copy);
-  }
-  #about .photo {
-    width: min(100%, 51svh);
-  }
   @media (max-width: 850px) {
     .filmTrack .poster {
       --w: min(30vw, 27svh);
@@ -883,13 +811,6 @@ iframe {
   }
 }
 /* Cinematic portrait reveal */
-
-#about .photo {
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  padding: 0;
-  transform: none;
-}
 
 .portrait {
   position: relative;
@@ -921,17 +842,9 @@ iframe {
 .ghibli-photo {
   z-index: 2;
 
-  mask-image: linear-gradient(
-    115deg,
-    black 35%,
-    transparent 65%
-  );
+  mask-image: linear-gradient(115deg, black 35%, transparent 65%);
 
-  -webkit-mask-image: linear-gradient(
-    115deg,
-    black 35%,
-    transparent 65%
-  );
+  -webkit-mask-image: linear-gradient(115deg, black 35%, transparent 65%);
 
   mask-size: 350% 350%;
   -webkit-mask-size: 350% 350%;
@@ -940,23 +853,13 @@ iframe {
   -webkit-mask-position: 100% 100%;
 
   transition:
-    mask-position 1.0s cubic-bezier(.65, 0, .35, 1),
-    -webkit-mask-position 1.0s cubic-bezier(.65, 0, .35, 1);
+    mask-position 1s cubic-bezier(0.65, 0, 0.35, 1),
+    -webkit-mask-position 1s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Desktop hover */
 
-@media (hover: hover) {
-  .about-ready #about .portrait:hover .ghibli-photo {
-    mask-position: 0% 0%;
-    -webkit-mask-position: 0% 0%;
-  }
-}
-
-/* Mobile and keyboard */
-
-.about-ready #about .portrait.art .ghibli-photo,
-.about-ready #about .portrait:focus-visible .ghibli-photo {
+.about-ready #about .portrait.art .ghibli-photo {
   mask-position: 0% 0%;
   -webkit-mask-position: 0% 0%;
 }
@@ -967,10 +870,6 @@ iframe {
   mask-position: 100% 100%;
   -webkit-mask-position: 100% 100%;
   transition: none;
-}
-
-.floating {
-  pointer-events: none;
 }
 
 /* Accessibility */
@@ -1071,15 +970,12 @@ iframe {
 /* Apply opening animations */
 
 @media (prefers-reduced-motion: no-preference) {
-
   .filmTrack .intro h1 {
-    animation: nameReveal 1s
-      cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation: nameReveal 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   .filmTrack .frame {
-    animation: filmPop 0.85s
-      cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: filmPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   /* Center film */
@@ -1112,9 +1008,7 @@ iframe {
   /* Technology logos */
 
   .filmTrack .frame .mark {
-    animation: logoReveal 0.7s
-      cubic-bezier(0.22, 1, 0.36, 1)
-      0.85s backwards;
+    animation: logoReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.85s backwards;
   }
 
   /* Backend Developer */
@@ -1165,8 +1059,7 @@ iframe {
 /* Interactive technology logos */
 
 .frame .posterLogo .mark {
-  transition: transform 0.45s
-    cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .frame .posterLogo:hover .mark {
@@ -1219,5 +1112,284 @@ iframe {
 
   .frame .posterLogo:hover span {
     letter-spacing: normal;
+  }
+}
+/* About: the dial follows the portrait, even when the columns stack. */
+.about-section {
+  --rotation: 0deg;
+  --movement: 0px;
+  --mouse-x: 26%;
+  --mouse-y: 48%;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 44fr 49fr;
+  gap: min(7vw, 92px);
+  align-items: center;
+  padding: clamp(72px, 10svh, 130px) max(7%, (100% - 1240px)/2);
+}
+.about-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: var(--copy);
+  background:
+    radial-gradient(ellipse 38% 65% at 25% 49%, #e267202c, transparent),
+    radial-gradient(
+      440px circle at var(--mouse-x) var(--mouse-y),
+      #f485361e,
+      transparent
+    );
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.about-background::before {
+  content: "";
+  position: absolute;
+  inset: -60px 0;
+  background: radial-gradient(currentColor 0.8px, transparent 1px) 0 0/22px 22px;
+  mask-image: radial-gradient(ellipse 41% 66% at 21% 48%, black, transparent);
+  opacity: 0.19;
+  transform: translateY(var(--movement));
+}
+.lens-stage {
+  position: relative;
+  width: min(80%, 43svh, 400px);
+  justify-self: center;
+}
+.photo {
+  position: relative;
+  aspect-ratio: 2/3;
+  width: 100%;
+  background: var(--bg);
+  box-shadow: 0 16px 40px #0004;
+}
+.portrait:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.lens-dial {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 169%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  opacity: var(--copy);
+  z-index: -1;
+}
+.lens-dial span {
+  position: absolute;
+  border-radius: 50%;
+}
+.dial-ticks {
+  inset: 0;
+  background: repeating-conic-gradient(
+    currentColor 0deg 0.23deg,
+    transparent 0.23deg 3deg
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 96%,
+    black 96.2% 99.8%,
+    transparent
+  );
+  opacity: 0.58;
+  transform: rotate(var(--rotation));
+}
+.dial-track {
+  inset: 4%;
+  border: 1px solid currentColor;
+  opacity: 0.5;
+  transform: rotate(calc(-1 * var(--rotation)));
+}
+.dial-track::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 1px dashed currentColor;
+  opacity: 0.65;
+}
+.dial-orbit {
+  inset: -3%;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  transform: rotate(calc(var(--rotation) - 108deg));
+}
+.dial-orbit::before,
+.dial-orbit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 14px currentColor;
+}
+.dial-orbit::before {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+.dial-orbit::after {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.portrait-caption {
+  z-index: 3;
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 36px 6px 13px;
+  text-align: center;
+  font-size: 12px;
+  color: #fff1da;
+  background: linear-gradient(transparent, #100e0dbf);
+  letter-spacing: 0.03em;
+  opacity: var(--copy);
+}
+.lens-stage:has(.portrait.art) .portrait-caption {
+  opacity: 0;
+}
+.tap-hint {
+  display: none;
+}
+@media (hover: none) {
+  .tap-hint {
+    display: inline;
+  }
+  .hover-hint {
+    display: none;
+  }
+}
+.about-copy {
+  opacity: var(--copy);
+  transform: translateY(calc(35px * (1 - var(--copy))));
+}
+.location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+}
+.about-copy h2 {
+  margin: 20px 0 22px;
+}
+.about-copy p {
+  margin: 0 0 16px;
+  font-size: clamp(16px, 1.22vw, 19px);
+  line-height: 1.6;
+  max-width: 54ch;
+}
+.about-copy .about-lead {
+  color: var(--fg);
+  font-size: clamp(20px, 1.7vw, 26px);
+  line-height: 1.36;
+  letter-spacing: -0.025em;
+}
+.channel-link {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--accent);
+}
+.channel-link svg,
+.channel-link span {
+  color: var(--accent);
+}
+.channel-link span {
+  transition: transform 0.25s;
+}
+.channel-link:hover span {
+  transform: translate(3px, -3px);
+}
+@media (max-width: 850px) {
+  .about-section {
+    grid-template-columns: 1fr;
+    gap: 66px;
+    padding-block: 65px 55px;
+  }
+  .lens-stage {
+    width: min(70%, 39svh, 325px);
+  }
+  .about-copy {
+    max-width: 580px;
+    justify-self: center;
+  }
+  .about-background {
+    background:
+      radial-gradient(ellipse 75% 36% at 50% 24%, #e2672036, transparent),
+      radial-gradient(
+        300px circle at var(--mouse-x) var(--mouse-y),
+        #e9793226,
+        transparent
+      );
+  }
+  .about-copy h2 {
+    margin: 15px 0 17px;
+  }
+  .location {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-copy,
+  .dial-ticks,
+  .dial-track,
+  .dial-orbit {
+    transform: none;
+  }
+}
+/* Full-screen About section */
+
+#about.about-section {
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  display: grid;
+  align-items: center;
+  align-content: center;
+
+  padding-block: clamp(50px, 7vh, 100px);
+
+  box-sizing: border-box;
+}
+
+/* Keep portrait centered */
+
+#about .lens-stage {
+  align-self: center;
+  justify-self: center;
+}
+
+/* Keep description centered vertically */
+
+#about .about-copy {
+  align-self: center;
+}
+
+/* Mobile and tablet */
+
+@media (max-width: 850px) {
+  #about.about-section {
+    min-height: 100svh;
+    grid-template-columns: 1fr;
+
+    padding-block: 70px;
+    gap: 55px;
+
+    align-content: center;
   }
 }
