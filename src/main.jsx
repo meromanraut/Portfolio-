@@ -28,17 +28,20 @@ const projects = [
     "https://setujewellerserp.com/",
   ],
   [
-    "Institute Management System",
-    "Team project",
-    "I developed several APIs in NestJS, integrated payments and authentication, and used TypeORM to connect the backend to PostgreSQL.",
-    "NestJS, TypeORM, PostgreSQL",
-  ],
-  [
     "Clinical Management System",
     "Team project",
     "I built the patient API and other endpoints in Express. I also worked on authentication, payment integration and database access with TypeORM.",
     "TypeScript, Express, TypeORM, PostgreSQL",
   ],
+  [
+  "InstituteOS",
+  "Learning project",
+  "I built a full-stack institute management system to manage students, teachers, courses, enrollments, attendance and payments. It includes JWT authentication, role-based access control and a centralized dashboard.",
+  "NestJS, Next.js, TypeScript, PostgreSQL, TypeORM, Docker",
+  git + "/InstituteOS",
+  "View source code on GitHub",
+],
+  
   [
     "School Management System",
     "Learning project",
