@@ -18,6 +18,6 @@ http
   .listen(
     Number(
       process.env.PORT || process.argv[process.argv.indexOf("--port") + 1]
-    ) || 3000,
+    ) || 8000,
     "0.0.0.0"
   );

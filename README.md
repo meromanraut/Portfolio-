@@ -1,5 +1,5 @@
 # Roman Raut | 
-Use Node 22 or newer. Run npm ci, npm test, then npm run dev. Open http://localhost:3000. # 
+Use Node 22 or newer. Run npm ci, npm test, then npm run dev. Open http://localhost:8000. # 
 
 My personal developer portfolio, built with React.
 
