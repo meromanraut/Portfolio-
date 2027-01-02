@@ -37,7 +37,7 @@ const projects = [
   "InstituteOS",
   "Learning project",
   "I built a full-stack institute management system to manage students, teachers, courses, enrollments, attendance and payments. It includes JWT authentication, role-based access control and a centralized dashboard.",
-  "NestJS, Next.js, TypeScript, PostgreSQL, TypeORM, Docker",
+  "NestJS, React.js, TypeScript, PostgreSQL, TypeORM, Docker",
   git + "/InstituteOS",
   "View source code on GitHub",
 ],
@@ -62,7 +62,7 @@ const projects = [
       portrait. I also built a responsive layout and integrated a contact form
       using the Resend API.
     </>,
-    "React, JavaScript, CSS, Node.js, Resend API",
+    "React, JavaScript, CSS, Resend API",
     git + "/Portfolio-",
     "View source code on GitHub",
   ],
